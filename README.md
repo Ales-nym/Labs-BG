@@ -11,3 +11,13 @@
 - [Модель данных](docs/data-model.md)
 - [Контракт API](docs/api-contract.md)
 - [Матрица требований](docs/requirements-matrix.md)
+
+## Запуск клиента (ЛР3)
+Чтобы запустить фронтенд, нужен Node.js (LTS версия).
+В терминале из корня репозитория выполните:
+```bash
+cd frontend
+npm install
+npm run dev
+```
+обычно выходит: http://localhost:5173
