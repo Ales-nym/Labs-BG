@@ -1,7 +1,7 @@
 import { mockGetTickets, mockCreateTicket } from './mockTickets'
 
 const baseUrl = import.meta.env.VITE_API_BASE_URL
-const USE_MOCK = true
+const USE_MOCK = import.meta.env.VITE_USE_MOCK === 'true'
 
 export async function getTickets() {
     if (USE_MOCK) {
