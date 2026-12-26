@@ -1,23 +1,19 @@
 <script setup>
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { addItem } from '../ticketsStore'
+import { createTicket } from '../api/tickets'
 
 const router = useRouter()
 
-const form = ref({
-  title: '',
-  systemId: 0,
-  description: ''
-})
+const form = ref({ title: '', systemId: 0, description: '' })
+const errors = ref({ title: '', systemId: '', description: '' })
+const isSubmitting = ref(false)
+const submitError = ref('')
 
-const errors = ref({
-  title: '',
-  systemId: '',
-  description: ''
-})
-
-function onCreate() {
+async function onCreate() {
+  if (isSubmitting.value) return
+  isSubmitting.value = true
+  submitError.value = ''
   errors.value = { title: '', systemId: '', description: '' }
 
   const title = form.value.title.trim()
@@ -25,20 +21,32 @@ function onCreate() {
 
   if (title.length < 5 || title.length > 80) {
     errors.value.title = 'Тема: от 5 до 80 символов'
+    isSubmitting.value = false
     return
   }
   if (!Number.isInteger(form.value.systemId) || form.value.systemId <= 0) {
     errors.value.systemId = 'Укажите целое число больше 0'
+    isSubmitting.value = false
     return
   }
   if (description.length < 10 || description.length > 500) {
     errors.value.description = 'Описание: от 10 до 500 символов'
+    isSubmitting.value = false
     return
   }
 
-  addItem(title, form.value.systemId, description)
-  form.value = { title: '', systemId: 0, description: '' }
-  router.push('/')
+  try {
+    await createTicket({
+      title,
+      systemId: form.value.systemId,
+      description
+    })
+    router.push('/')
+  } catch (e) {
+    submitError.value = e.message
+  } finally {
+    isSubmitting.value = false
+  }
 }
 </script>
 
@@ -61,7 +69,12 @@ function onCreate() {
         <textarea id="description" v-model="form.description" rows="4"></textarea>
         <span v-if="errors.description" style="color:red">{{ errors.description }}</span>
       </p>
-      <button type="submit">Создать</button>
+
+      <p v-if="submitError" style="color:red">{{ submitError }}</p>
+
+      <button type="submit" :disabled="isSubmitting">
+        {{ isSubmitting ? 'Создаём...' : 'Создать' }}
+      </button>
     </form>
   </main>
 </template>
