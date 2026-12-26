@@ -21,3 +21,8 @@ npm install
 npm run dev
 ```
 обычно выходит: http://localhost:5173
+
+## Запуск backend (ЛР7)
+cd backend
+dotnet restore
+dotnet run
