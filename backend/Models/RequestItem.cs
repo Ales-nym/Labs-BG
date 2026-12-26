@@ -8,5 +8,7 @@ public class RequestItem
     public string Description { get; set; } = "";
     public string Status { get; set; } = "New";
     public int SystemId { get; set; }
+    public int CustomerId { get; set; }
     public int? ExecutorId { get; set; }
+    public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 }

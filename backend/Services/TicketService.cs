@@ -1,24 +1,28 @@
+using backend.Data;
 using backend.Dtos;
 using backend.Models;
+using Microsoft.EntityFrameworkCore;
 
 namespace backend.Services;
 
 public class TicketService : ITicketService
 {
-    private readonly List<RequestItem> _items = new();
-    private int _nextId = 1;
+    private readonly AppDbContext _db;
+
+    public TicketService(AppDbContext db) => _db = db;
 
     private static readonly string[] AllowedStatuses =
         { "New", "InProgress", "Closed", "Cancelled" };
 
-    public List<RequestItem> GetAll() => _items;
+    public List<RequestItem> GetAll() =>
+        _db.Requests.AsNoTracking().OrderByDescending(x => x.CreatedAt).ToList();
 
     public RequestItem? GetById(int id) =>
-        _items.FirstOrDefault(x => x.Id == id);
+        _db.Requests.AsNoTracking().FirstOrDefault(x => x.Id == id);
 
     public RequestItem Create(CreateRequest dto)
     {
-        var id = _nextId++;
+        var id = (_db.Requests.Max(x => (int?)x.Id) ?? 0) + 1;
         var item = new RequestItem
         {
             Id = id,
@@ -26,24 +30,28 @@ public class TicketService : ITicketService
             Title = dto.Title,
             Description = dto.Description,
             SystemId = dto.SystemId,
+            CustomerId = 1,
             Status = "New",
-            ExecutorId = null
+            ExecutorId = null,
+            CreatedAt = DateTime.UtcNow
         };
-        _items.Add(item);
+        _db.Requests.Add(item);
+        _db.SaveChanges();
         return item;
     }
 
     public RequestItem? AssignExecutor(int id, int executorId)
     {
-        var item = GetById(id);
+        var item = _db.Requests.FirstOrDefault(x => x.Id == id);
         if (item == null) return null;
         item.ExecutorId = executorId;
+        _db.SaveChanges();
         return item;
     }
 
     public (RequestItem? item, string? error) ChangeStatus(int id, string status)
     {
-        var item = GetById(id);
+        var item = _db.Requests.FirstOrDefault(x => x.Id == id);
         if (item == null) return (null, "not_found");
 
         if (!AllowedStatuses.Contains(status)) return (null, "bad_status");
@@ -52,6 +60,7 @@ public class TicketService : ITicketService
             return (null, "no_executor");
 
         item.Status = status;
+        _db.SaveChanges();
         return (item, null);
     }
 }
