@@ -29,3 +29,5 @@ dotnet run
 
 - данные заявок пока в памяти, после перезапуска пропадут;
 - `/health` проверяет только доступность процесса (liveness), а не создание заявки/
+
+Коллекция запросов: `docs/api-collection/requests.postman_collection.json` (импортировать в Postman/Insomnia, базовый URL `http://localhost:5000`).
