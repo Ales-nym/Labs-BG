@@ -20,7 +20,7 @@ public class TicketService : ITicketService
     public RequestItem? GetById(int id) =>
         _db.Requests.AsNoTracking().FirstOrDefault(x => x.Id == id);
 
-    public RequestItem Create(CreateRequest dto)
+    public RequestItem Create(CreateRequest dto, int customerId)
     {
         var id = (_db.Requests.Max(x => (int?)x.Id) ?? 0) + 1;
         var item = new RequestItem
@@ -30,7 +30,7 @@ public class TicketService : ITicketService
             Title = dto.Title,
             Description = dto.Description,
             SystemId = dto.SystemId,
-            CustomerId = 1,
+            CustomerId = customerId,
             Status = "New",
             ExecutorId = null,
             CreatedAt = DateTime.UtcNow

@@ -1,9 +1,15 @@
 <script setup>
-import { ref } from 'vue'
+import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { createTicket } from '../api/tickets'
 
 const router = useRouter()
+
+onMounted(() => {
+  if (!localStorage.getItem('token')) {
+    router.push('/login')
+  }
+})
 
 const form = ref({ title: '', systemId: 0, description: '' })
 const errors = ref({ title: '', systemId: '', description: '' })
@@ -53,24 +59,24 @@ async function onCreate() {
 <template>
   <main>
     <h2>Создание заявки</h2>
-    <form @submit.prevent="onCreate">
+    <form @submit.prevent="onCreate" class="card">
       <p>
-        <label for="title">Тема (5–80 символов):</label><br>
+        <label for="title">Тема (5–80 символов)</label>
         <input id="title" v-model="form.title" autofocus>
-        <span v-if="errors.title" style="color:red">{{ errors.title }}</span>
+        <span v-if="errors.title" class="err">{{ errors.title }}</span>
       </p>
       <p>
-        <label for="systemId">Номер справочника системы:</label><br>
+        <label for="systemId">Номер справочника системы</label>
         <input id="systemId" type="number" v-model.number="form.systemId">
-        <span v-if="errors.systemId" style="color:red">{{ errors.systemId }}</span>
+        <span v-if="errors.systemId" class="err">{{ errors.systemId }}</span>
       </p>
       <p>
-        <label for="description">Описание (10–500 символов):</label><br>
+        <label for="description">Описание (10–500 символов)</label>
         <textarea id="description" v-model="form.description" rows="4"></textarea>
-        <span v-if="errors.description" style="color:red">{{ errors.description }}</span>
+        <span v-if="errors.description" class="err">{{ errors.description }}</span>
       </p>
 
-      <p v-if="submitError" style="color:red">{{ submitError }}</p>
+      <p v-if="submitError" class="err">{{ submitError }}</p>
 
       <button type="submit" :disabled="isSubmitting">
         {{ isSubmitting ? 'Создаём...' : 'Создать' }}
@@ -78,3 +84,14 @@ async function onCreate() {
     </form>
   </main>
 </template>
+
+<style scoped>
+.card {
+  background: #fff;
+  border-radius: 10px;
+  padding: 1.2rem 1.4rem;
+  box-shadow: 0 1px 4px rgba(0,0,0,.08);
+  max-width: 560px;
+}
+.err { display: block; color: #b91c1c; font-size: .85rem; margin-top: .3rem; }
+</style>

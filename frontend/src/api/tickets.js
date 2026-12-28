@@ -1,6 +1,6 @@
 import { mockGetTickets, mockCreateTicket } from './mockTickets'
 
-const baseUrl = import.meta.env.VITE_API_BASE_URL
+const baseUrl = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000'
 const USE_MOCK = import.meta.env.VITE_USE_MOCK === 'true'
 
 export async function getTickets() {
@@ -10,7 +10,11 @@ export async function getTickets() {
         return res.data
     }
 
-    const response = await fetch(`${baseUrl}/api/requests`)
+    const response = await fetch(`${baseUrl}/api/requests`, {
+        headers: {
+            'Authorization': `Bearer ${localStorage.getItem('token') || ''}`
+        }
+    })
     if (!response.ok) throw new Error('Не удалось загрузить список')
     return await response.json()
 }
@@ -27,12 +31,51 @@ export async function createTicket(body) {
 
     const response = await fetch(`${baseUrl}/api/requests`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${localStorage.getItem('token') || ''}`
+        },
         body: JSON.stringify(body)
     })
     if (!response.ok) {
         if (response.status === 400) throw new Error('Проверьте поля')
         throw new Error('Сервер не смог обработать запрос')
     }
+    return await response.json()
+}
+
+export async function getAdmins() {
+    const response = await fetch(`${baseUrl}/api/users/admins`, {
+        headers: {
+            'Authorization': `Bearer ${localStorage.getItem('token') || ''}`
+        }
+    })
+    if (!response.ok) throw new Error('Не удалось загрузить администраторов')
+    return await response.json()
+}
+
+export async function assignExecutor(id, executorId) {
+    const response = await fetch(`${baseUrl}/api/requests/${id}/executor`, {
+        method: 'PATCH',
+        headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${localStorage.getItem('token') || ''}`
+        },
+        body: JSON.stringify({ executorId })
+    })
+    if (!response.ok) throw new Error('Не удалось назначить исполнителя')
+    return await response.json()
+}
+
+export async function changeStatus(id, status) {
+    const response = await fetch(`${baseUrl}/api/requests/${id}/status`, {
+        method: 'PATCH',
+        headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${localStorage.getItem('token') || ''}`
+        },
+        body: JSON.stringify({ status })
+    })
+    if (!response.ok) throw new Error('Не удалось сменить статус')
     return await response.json()
 }

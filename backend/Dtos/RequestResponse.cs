@@ -9,4 +9,5 @@ public class RequestResponse
     public string Status { get; set; } = "";
     public int SystemId { get; set; }
     public int? ExecutorId { get; set; }
+    public string? ExecutorName { get; set; }
 }

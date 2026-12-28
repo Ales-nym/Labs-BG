@@ -7,7 +7,7 @@ public interface ITicketService
 {
     List<RequestItem> GetAll();
     RequestItem? GetById(int id);
-    RequestItem Create(CreateRequest dto);
+    RequestItem Create(CreateRequest dto, int customerId);
     RequestItem? AssignExecutor(int id, int executorId);
     (RequestItem? item, string? error) ChangeStatus(int id, string status);
 }

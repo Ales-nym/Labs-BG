@@ -25,6 +25,8 @@ public class AppDbContext : DbContext
             e.ToTable("users");
             e.Property(x => x.Id).HasColumnName("id");
             e.Property(x => x.FullName).HasColumnName("full_name");
+            e.Property(x => x.Login).HasColumnName("login");
+            e.Property(x => x.PasswordHash).HasColumnName("password_hash");
             e.Property(x => x.Role).HasColumnName("role");
         });
 
