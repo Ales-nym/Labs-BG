@@ -1,32 +1,41 @@
 DROP TABLE IF EXISTS requests CASCADE;
 DROP TABLE IF EXISTS users CASCADE;
 DROP TABLE IF EXISTS systems CASCADE;
+DROP TABLE IF EXISTS statuses CASCADE;
+DROP TABLE IF EXISTS roles CASCADE;
 
 CREATE TABLE systems (
     id SERIAL PRIMARY KEY,
-    name TEXT NOT NULL
+    name VARCHAR(100) NOT NULL
+);
+
+CREATE TABLE roles (
+    id SERIAL PRIMARY KEY,
+    code VARCHAR(20) NOT NULL UNIQUE
+);
+
+CREATE TABLE statuses (
+    id SERIAL PRIMARY KEY,
+    code VARCHAR(20) NOT NULL UNIQUE
 );
 
 CREATE TABLE users (
     id SERIAL PRIMARY KEY,
-    full_name TEXT NOT NULL,
-    role TEXT NOT NULL CHECK (role IN ('Customer', 'Admin'))
+    full_name VARCHAR(150) NOT NULL,
+    role_id INTEGER NOT NULL REFERENCES roles(id)
 );
 
 CREATE TABLE requests (
     id SERIAL PRIMARY KEY,
-    number TEXT NOT NULL UNIQUE,
-    title TEXT NOT NULL,
-    description TEXT NOT NULL,
+    number VARCHAR(20) NOT NULL UNIQUE,
+    title VARCHAR(80) NOT NULL,
+    description VARCHAR(500) NOT NULL,
     system_id INTEGER NOT NULL REFERENCES systems(id),
-    status TEXT NOT NULL CHECK (status IN ('New', 'InProgress', 'Closed', 'Cancelled')),
-    created_at TIMESTAMP NOT NULL DEFAULT NOW(),
+    status_id INTEGER NOT NULL REFERENCES statuses(id),
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     customer_id INTEGER NOT NULL REFERENCES users(id),
     executor_id INTEGER NULL REFERENCES users(id)
 );
 
--- Ускоряет фильтр по статусу
-CREATE INDEX requests_status_idx ON requests (status);
-
--- Ускоряет фильтр/джойн по справочнику
+CREATE INDEX requests_status_idx ON requests (status_id);
 CREATE INDEX requests_system_id_idx ON requests (system_id);
