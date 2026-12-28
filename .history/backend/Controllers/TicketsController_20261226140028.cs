@@ -1,0 +1,108 @@
+using backend.Dtos;
+using backend.Models;
+using backend.Services;
+using Microsoft.AspNetCore.Mvc;
+
+namespace backend.Controllers;
+
+private readonly AppDbContext _db;
+private readonly TokenStore _tokens;
+
+[ApiController]
+[Route("api/requests")]
+public class TicketsController : ControllerBase
+{
+    private readonly ITicketService _service;
+    private readonly ILogger<TicketsController> _logger;
+
+    public TicketsController(ITicketService service, ILogger<TicketsController> logger)
+    {
+        _service = service;
+        _logger = logger;
+    }
+
+    [HttpGet]
+    public ActionResult<List<RequestResponse>> GetAll()
+    {
+        var list = _service.GetAll().Select(ToResponse).ToList();
+        return Ok(list);
+    }
+
+    [HttpGet("{id}")]
+    public ActionResult<RequestResponse> GetById(int id)
+    {
+        var item = _service.GetById(id);
+        if (item == null) return NotFound();
+        return Ok(ToResponse(item));
+    }
+
+    [HttpPost]
+    public ActionResult<RequestResponse> Create([FromBody] CreateRequest dto)
+    {
+        var title = (dto.Title ?? "").Trim();
+        var description = (dto.Description ?? "").Trim();
+
+        if (title.Length < 5 || title.Length > 80)
+            return BadRequest(new { error = "title: 5–80 символов" });
+        if (dto.SystemId <= 0)
+            return BadRequest(new { error = "systemId: > 0" });
+        if (description.Length < 10 || description.Length > 500)
+            return BadRequest(new { error = "description: 10–500 символов" });
+
+        try
+        {
+            var created = _service.Create(new CreateRequest
+            {
+                Title = title,
+                SystemId = dto.SystemId,
+                Description = description
+            });
+            return CreatedAtAction(nameof(GetById), new { id = created.Id }, ToResponse(created));
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "CreateTicket failed; systemId={SystemId}; error={Error}",
+                dto.SystemId, ex.GetType().Name);
+            return Problem("Не удалось создать заявку");
+        }
+    }
+
+    [HttpPatch("{id}/executor")]
+    public ActionResult<RequestResponse> AssignExecutor(int id, [FromBody] AssignExecutorRequest dto)
+    {
+        var item = _service.AssignExecutor(id, dto.ExecutorId);
+        if (item == null) return NotFound();
+        return Ok(ToResponse(item));
+    }
+
+    [HttpPatch("{id}/status")]
+    public ActionResult<RequestResponse> ChangeStatus(int id, [FromBody] ChangeStatusRequest dto)
+    {
+        var (item, error) = _service.ChangeStatus(id, dto.Status);
+        if (error == "not_found") return NotFound();
+        if (error == "bad_status") return BadRequest(new { error = "Недопустимый статус" });
+        if (error == "no_executor") return Conflict(new { error = "Нельзя перевести в работу без исполнителя" });
+        return Ok(ToResponse(item!));
+    }
+
+    private static RequestResponse ToResponse(RequestItem x) => new()
+    {
+        Id = x.Id,
+        Number = x.Number,
+        Title = x.Title,
+        Description = x.Description,
+        Status = x.Status,
+        SystemId = x.SystemId,
+        ExecutorId = x.ExecutorId
+    };
+}
+
+public class AssignExecutorRequest
+{
+    public int ExecutorId { get; set; }
+}
+
+public class ChangeStatusRequest
+{
+    public string Status { get; set; } = "";
+}

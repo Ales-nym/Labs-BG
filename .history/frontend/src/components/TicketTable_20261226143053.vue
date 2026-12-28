@@ -1,0 +1,72 @@
+<script setup>
+defineProps({
+  items: { type: Array, required: true }
+})
+
+const statusLabels = {
+  New: 'Новая',
+  InProgress: 'В работе',
+  Closed: 'Закрыта',
+  Cancelled: 'Отменена'
+}
+</script>
+
+<template>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Номер</th>
+          <th>Тема</th>
+          <th>Описание</th>
+          <th>ID Системы</th>
+          <th>Статус</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr v-for="item in items" :key="item.id">
+          <td>{{ item.number }}</td>
+          <td>{{ item.title }}</td>
+          <td class="desc">{{ item.description }}</td>
+          <td>{{ item.systemId }}</td>
+          <td>
+            <span class="status" :class="item.status">
+              {{ statusLabels[item.status] || item.status }}
+            </span>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</template>
+
+<style scoped>
+.table-wrap { overflow-x: auto; }
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background: #fff;
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 1px 4px rgba(0,0,0,.08);
+}
+th, td {
+  padding: .7rem .9rem;
+  text-align: left;
+  border-bottom: 1px solid #e5e7eb;
+}
+th { background: #f1f5f9; font-size: .85rem; text-transform: uppercase; letter-spacing: .03em; color: #475569; }
+tr:last-child td { border-bottom: none; }
+.desc { max-width: 320px; white-space: pre-wrap; word-break: break-word; }
+.status {
+  display: inline-block;
+  padding: .2rem .55rem;
+  border-radius: 999px;
+  font-size: .8rem;
+  font-weight: 600;
+}
+.status.New { background: #dbeafe; color: #1d4ed8; }
+.status.InProgress { background: #fef3c7; color: #b45309; }
+.status.Closed { background: #dcfce7; color: #15803d; }
+.status.Cancelled { background: #fee2e2; color: #b91c1c; }
+</style>

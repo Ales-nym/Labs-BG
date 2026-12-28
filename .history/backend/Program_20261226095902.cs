@@ -1,0 +1,37 @@
+using backend.Services;
+using backend.Services;
+var builder = WebApplication.CreateBuilder(args);
+
+// Add services to the container.
+builder.Services.AddScoped<ITicketService, TicketServiceStub>();
+
+builder.Services.AddControllers();
+// Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen();
+
+var app = builder.Build();
+
+// Configure the HTTP request pipeline.
+if (app.Environment.IsDevelopment())
+{
+    app.UseSwagger();
+    app.UseSwaggerUI();
+}
+
+app.UseHttpsRedirection();
+
+app.UseAuthorization();
+
+app.MapControllers();
+
+app.MapGet("/health", () => Results.Ok("ok"));
+
+app.MapGet("/info", () => Results.Ok(new
+{
+    name = "AccessRequests",
+    environment = app.Environment.EnvironmentName,
+    lab = "ЛР7"
+}));
+
+app.Run();

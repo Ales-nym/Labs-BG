@@ -1,0 +1,90 @@
+{
+    "info": {
+        "name": "Requests API",
+        "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    },
+    "item": [
+        {
+            "name": "Создать заявку (201)",
+            "request": {
+                "method": "POST",
+                "url": "http://localhost:5000/api/requests",
+                "header": [
+                    {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                    }
+                ],
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n  \"title\": \"Доступ к 1С\",\n  \"systemId\": 2,\n  \"description\": \"Нужен доступ для работы с отчётностью\"\n}"
+                }
+            }
+        },
+        {
+            "name": "Создать с короткой темой (400)",
+            "request": {
+                "method": "POST",
+                "url": "http://localhost:5000/api/requests",
+                "header": [
+                    {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                    }
+                ],
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n  \"title\": \"abc\",\n  \"systemId\": 2,\n  \"description\": \"Нужен доступ для работы с отчётностью\"\n}"
+                }
+            }
+        },
+        {
+            "name": "Список заявок (200)",
+            "request": {
+                "method": "GET",
+                "url": "http://localhost:5000/api/requests"
+            }
+        },
+        {
+            "name": "Заявка по несуществующему id (404)",
+            "request": {
+                "method": "GET",
+                "url": "http://localhost:5000/api/requests/999999"
+            }
+        },
+        {
+            "name": "Назначить исполнителя (200)",
+            "request": {
+                "method": "PATCH",
+                "url": "http://localhost:5000/api/requests/1/executor",
+                "header": [
+                    {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                    }
+                ],
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n  \"executorId\": 2\n}"
+                }
+            }
+        },
+        {
+            "name": "Сменить статус (200/409)",
+            "request": {
+                "method": "PATCH",
+                "url": "http://localhost:5000/api/requests/1/status",
+                "header": [
+                    {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                    }
+                ],
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n  \"status\": \"InProgress\"\n}"
+                }
+            }
+        }
+    ]
+}
