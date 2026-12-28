@@ -31,3 +31,5 @@ dotnet run
 - `/health` проверяет только доступность процесса (liveness), а не создание заявки/
 
 Коллекция запросов: `docs/api-collection/requests.postman_collection.json` (импортировать в Postman/Insomnia, базовый URL `http://localhost:5000`).
+
+Пример конфигурации без секретов: `backend/appsettings.Development.json.example`.
