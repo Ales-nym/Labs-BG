@@ -1,20 +1,30 @@
 <script setup>
 import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
-import { createTicket } from '../api/tickets'
+import { createTicket, getSystems } from '../api/tickets'
 
 const router = useRouter()
-
-onMounted(() => {
-  if (!localStorage.getItem('token')) {
-    router.push('/login')
-  }
-})
 
 const form = ref({ title: '', systemId: 0, description: '' })
 const errors = ref({ title: '', systemId: '', description: '' })
 const isSubmitting = ref(false)
 const submitError = ref('')
+const systems = ref([])
+
+onMounted(async () => {
+  if (!localStorage.getItem('token')) {
+    router.push('/login')
+    return
+  }
+  try {
+    systems.value = await getSystems()
+    if (systems.value.length > 0) {
+      form.value.systemId = systems.value[0].id
+    }
+  } catch (e) {
+    submitError.value = e.message
+  }
+})
 
 async function onCreate() {
   if (isSubmitting.value) return
@@ -30,8 +40,8 @@ async function onCreate() {
     isSubmitting.value = false
     return
   }
-  if (!Number.isInteger(form.value.systemId) || form.value.systemId <= 0) {
-    errors.value.systemId = 'Укажите целое число больше 0'
+  if (!form.value.systemId || form.value.systemId <= 0) {
+    errors.value.systemId = 'Выберите систему'
     isSubmitting.value = false
     return
   }
@@ -66,8 +76,12 @@ async function onCreate() {
         <span v-if="errors.title" class="err">{{ errors.title }}</span>
       </p>
       <p>
-        <label for="systemId">Номер справочника системы</label>
-        <input id="systemId" type="number" v-model.number="form.systemId">
+        <label for="systemId">Информационная система</label>
+        <select id="systemId" v-model.number="form.systemId">
+          <option v-for="s in systems" :key="s.id" :value="s.id">
+            {{ s.name }}
+          </option>
+        </select>
         <span v-if="errors.systemId" class="err">{{ errors.systemId }}</span>
       </p>
       <p>
@@ -94,4 +108,12 @@ async function onCreate() {
   max-width: 560px;
 }
 .err { display: block; color: #b91c1c; font-size: .85rem; margin-top: .3rem; }
+select {
+  width: 100%;
+  padding: .55rem .7rem;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  font: inherit;
+  background: #fff;
+}
 </style>

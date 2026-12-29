@@ -98,3 +98,9 @@ export async function changeStatus(id, status) {
     }
     return await response.json()
 }
+
+export async function getSystems() {
+    const response = await fetch(`${baseUrl}/api/systems`)
+    if (!response.ok) throw new Error('Не удалось загрузить системы')
+    return await response.json()
+}
