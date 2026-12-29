@@ -45,3 +45,7 @@ dotnet run
 ```bash
 cd backend
 dotnet ef database update
+
+## Коллекция API
+Файл: `docs/api-collection/requests.postman_collection.json`.
+Импортировать в Postman/Insomnia. Первый запрос — «Логин (employee)»: сохраняет токен в переменную `{{token}}`, остальные запросы используют его.

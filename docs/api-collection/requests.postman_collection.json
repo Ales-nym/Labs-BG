@@ -1,9 +1,43 @@
 {
     "info": {
-        "name": "Requests API",
+        "name": "Requests API (ЛР8-12)",
         "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
     },
+    "variable": [
+        {
+            "key": "token",
+            "value": ""
+        }
+    ],
     "item": [
+        {
+            "name": "Логин (employee)",
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "exec": [
+                            "const data = pm.response.json();",
+                            "pm.collectionVariables.set('token', data.token);"
+                        ]
+                    }
+                }
+            ],
+            "request": {
+                "method": "POST",
+                "url": "http://localhost:5000/api/auth/login",
+                "header": [
+                    {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                    }
+                ],
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n  \"login\": \"employee\",\n  \"password\": \"employee123\"\n}"
+                }
+            }
+        },
         {
             "name": "Создать заявку (201)",
             "request": {
@@ -13,6 +47,10 @@
                     {
                         "key": "Content-Type",
                         "value": "application/json"
+                    },
+                    {
+                        "key": "Authorization",
+                        "value": "Bearer {{token}}"
                     }
                 ],
                 "body": {
@@ -30,6 +68,10 @@
                     {
                         "key": "Content-Type",
                         "value": "application/json"
+                    },
+                    {
+                        "key": "Authorization",
+                        "value": "Bearer {{token}}"
                     }
                 ],
                 "body": {
@@ -42,14 +84,26 @@
             "name": "Список заявок (200)",
             "request": {
                 "method": "GET",
-                "url": "http://localhost:5000/api/requests"
+                "url": "http://localhost:5000/api/requests",
+                "header": [
+                    {
+                        "key": "Authorization",
+                        "value": "Bearer {{token}}"
+                    }
+                ]
             }
         },
         {
             "name": "Заявка по несуществующему id (404)",
             "request": {
                 "method": "GET",
-                "url": "http://localhost:5000/api/requests/999999"
+                "url": "http://localhost:5000/api/requests/999999",
+                "header": [
+                    {
+                        "key": "Authorization",
+                        "value": "Bearer {{token}}"
+                    }
+                ]
             }
         },
         {
@@ -61,6 +115,10 @@
                     {
                         "key": "Content-Type",
                         "value": "application/json"
+                    },
+                    {
+                        "key": "Authorization",
+                        "value": "Bearer {{token}}"
                     }
                 ],
                 "body": {
@@ -78,6 +136,10 @@
                     {
                         "key": "Content-Type",
                         "value": "application/json"
+                    },
+                    {
+                        "key": "Authorization",
+                        "value": "Bearer {{token}}"
                     }
                 ],
                 "body": {
