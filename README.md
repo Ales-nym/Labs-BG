@@ -33,3 +33,15 @@ dotnet run
 Коллекция запросов: `docs/api-collection/requests.postman_collection.json` (импортировать в Postman/Insomnia, базовый URL `http://localhost:5000`).
 
 Пример конфигурации без секретов: `backend/appsettings.Development.json.example`.
+
+# Учётные записи — заявки на доступ к информационным системам
+
+Стек: Vue 3 + Vite, ASP.NET Core (.NET 8), PostgreSQL, EF Core.
+
+## Запуск
+
+### База
+БД `requests_ef` и применение миграции:
+```bash
+cd backend
+dotnet ef database update
