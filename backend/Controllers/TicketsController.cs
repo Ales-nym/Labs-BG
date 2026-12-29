@@ -14,44 +14,42 @@ public class TicketsController : ControllerBase
     private readonly ITicketService _service;
     private readonly ILogger<TicketsController> _logger;
     private readonly AppDbContext _db;
-    private readonly TokenStore _tokens;
+    private readonly JwtService _jwt;
 
     public TicketsController(ITicketService service, ILogger<TicketsController> logger,
-        AppDbContext db, TokenStore tokens)
+        AppDbContext db, JwtService jwt)
     {
         _service = service;
         _logger = logger;
         _db = db;
-        _tokens = tokens;
+        _jwt = jwt;
     }
 
     [HttpGet]
     public ActionResult<List<RequestResponse>> GetAll()
     {
-        var user = AuthHelper.GetCurrentUser(Request, _db, _tokens);
+        var user = AuthHelper.GetCurrentUser(Request, _db, _jwt);
         if (user == null) return Unauthorized();
 
         var all = _service.GetAll();
-        var filtered = user.Role == "Admin"
+        var filtered = user.Role?.Code == "Admin"
             ? all
             : all.Where(x => x.CustomerId == user.Id || x.ExecutorId == user.Id).ToList();
 
         var users = _db.Users.ToDictionary(x => x.Id, x => x.FullName);
-
-        var result = filtered.Select(x => ToResponse(x, users)).ToList();
-        return Ok(result);
+        return Ok(filtered.Select(x => ToResponse(x, users)).ToList());
     }
 
     [HttpGet("{id}")]
     public ActionResult<RequestResponse> GetById(int id)
     {
-        var user = AuthHelper.GetCurrentUser(Request, _db, _tokens);
+        var user = AuthHelper.GetCurrentUser(Request, _db, _jwt);
         if (user == null) return Unauthorized();
 
         var item = _service.GetById(id);
         if (item == null) return NotFound();
 
-        if (user.Role != "Admin" && item.CustomerId != user.Id && item.ExecutorId != user.Id)
+        if (user.Role?.Code != "Admin" && item.CustomerId != user.Id && item.ExecutorId != user.Id)
             return StatusCode(403);
 
         var users = _db.Users.ToDictionary(x => x.Id, x => x.FullName);
@@ -61,9 +59,9 @@ public class TicketsController : ControllerBase
     [HttpPost]
     public ActionResult<RequestResponse> Create([FromBody] CreateRequest dto)
     {
-        var user = AuthHelper.GetCurrentUser(Request, _db, _tokens);
+        var user = AuthHelper.GetCurrentUser(Request, _db, _jwt);
         if (user == null) return Unauthorized();
-        if (user.Role != "Customer") return StatusCode(403);
+        if (user.Role?.Code != "Customer") return StatusCode(403);
 
         var title = (dto.Title ?? "").Trim();
         var description = (dto.Description ?? "").Trim();
@@ -83,6 +81,7 @@ public class TicketsController : ControllerBase
                 SystemId = dto.SystemId,
                 Description = description
             }, user.Id);
+
             var users = _db.Users.ToDictionary(x => x.Id, x => x.FullName);
             return CreatedAtAction(nameof(GetById), new { id = created.Id }, ToResponse(created, users));
         }
@@ -97,12 +96,13 @@ public class TicketsController : ControllerBase
     [HttpPatch("{id}/executor")]
     public ActionResult<RequestResponse> AssignExecutor(int id, [FromBody] AssignExecutorRequest dto)
     {
-        var user = AuthHelper.GetCurrentUser(Request, _db, _tokens);
+        var user = AuthHelper.GetCurrentUser(Request, _db, _jwt);
         if (user == null) return Unauthorized();
-        if (user.Role != "Admin") return StatusCode(403);
+        if (user.Role?.Code != "Admin") return StatusCode(403);
 
         var item = _service.AssignExecutor(id, dto.ExecutorId);
         if (item == null) return NotFound();
+
         var users = _db.Users.ToDictionary(x => x.Id, x => x.FullName);
         return Ok(ToResponse(item, users));
     }
@@ -110,7 +110,7 @@ public class TicketsController : ControllerBase
     [HttpPatch("{id}/status")]
     public ActionResult<RequestResponse> ChangeStatus(int id, [FromBody] ChangeStatusRequest dto)
     {
-        var user = AuthHelper.GetCurrentUser(Request, _db, _tokens);
+        var user = AuthHelper.GetCurrentUser(Request, _db, _jwt);
         if (user == null) return Unauthorized();
 
         var item = _service.GetById(id);
@@ -121,6 +121,7 @@ public class TicketsController : ControllerBase
         if (error == "not_found") return NotFound();
         if (error == "bad_status") return BadRequest(new { error = "Недопустимый статус" });
         if (error == "no_executor") return Conflict(new { error = "Нельзя перевести в работу без исполнителя" });
+
         var users = _db.Users.ToDictionary(x => x.Id, x => x.FullName);
         return Ok(ToResponse(updated!, users));
     }
@@ -131,7 +132,7 @@ public class TicketsController : ControllerBase
         Number = x.Number,
         Title = x.Title,
         Description = x.Description,
-        Status = x.Status,
+        Status = x.Status?.Code ?? "",
         SystemId = x.SystemId,
         ExecutorId = x.ExecutorId,
         ExecutorName = x.ExecutorId != null && users.TryGetValue(x.ExecutorId.Value, out var name)

@@ -9,13 +9,16 @@ public static class DbSeeder
     {
         if (db.Users.Any()) return;
 
+        var customerRole = db.Roles.First(x => x.Code == "Customer");
+        var adminRole = db.Roles.First(x => x.Code == "Admin");
+
         var hasher = new PasswordHasher<User>();
 
         var customer = new User
         {
             FullName = "Иванов Иван",
             Login = "employee",
-            Role = "Customer"
+            RoleId = customerRole.Id
         };
         customer.PasswordHash = hasher.HashPassword(customer, "employee123");
 
@@ -23,7 +26,7 @@ public static class DbSeeder
         {
             FullName = "Петров Пётр",
             Login = "admin",
-            Role = "Admin"
+            RoleId = adminRole.Id
         };
         admin.PasswordHash = hasher.HashPassword(admin, "admin123");
 

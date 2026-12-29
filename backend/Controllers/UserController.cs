@@ -9,18 +9,18 @@ namespace backend.Controllers;
 public class UsersController : ControllerBase
 {
     private readonly AppDbContext _db;
-    private readonly TokenStore _tokens;
+    private readonly JwtService _jwt;
 
-    public UsersController(AppDbContext db, TokenStore tokens)
+    public UsersController(AppDbContext db, JwtService jwt)
     {
         _db = db;
-        _tokens = tokens;
+        _jwt = jwt;
     }
 
     [HttpGet("admins")]
     public IActionResult GetAdmins()
     {
-        var user = AuthHelper.GetCurrentUser(Request, _db, _tokens);
+        var user = AuthHelper.GetCurrentUser(Request, _db, _jwt);
         if (user == null) return Unauthorized();
 
         var users = _db.Users

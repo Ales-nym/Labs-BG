@@ -11,18 +11,22 @@ public class TicketService : ITicketService
 
     public TicketService(AppDbContext db) => _db = db;
 
-    private static readonly string[] AllowedStatuses =
-        { "New", "InProgress", "Closed", "Cancelled" };
-
     public List<RequestItem> GetAll() =>
-        _db.Requests.AsNoTracking().OrderByDescending(x => x.CreatedAt).ToList();
+        _db.Requests.AsNoTracking()
+            .Include(x => x.Status)
+            .OrderByDescending(x => x.CreatedAt)
+            .ToList();
 
     public RequestItem? GetById(int id) =>
-        _db.Requests.AsNoTracking().FirstOrDefault(x => x.Id == id);
+        _db.Requests.AsNoTracking()
+            .Include(x => x.Status)
+            .FirstOrDefault(x => x.Id == id);
 
     public RequestItem Create(CreateRequest dto, int customerId)
     {
+        var statusNew = _db.Statuses.First(x => x.Code == "New");
         var id = (_db.Requests.Max(x => (int?)x.Id) ?? 0) + 1;
+
         var item = new RequestItem
         {
             Id = id,
@@ -31,13 +35,13 @@ public class TicketService : ITicketService
             Description = dto.Description,
             SystemId = dto.SystemId,
             CustomerId = customerId,
-            Status = "New",
+            StatusId = statusNew.Id,
             ExecutorId = null,
             CreatedAt = DateTime.UtcNow
         };
         _db.Requests.Add(item);
         _db.SaveChanges();
-        return item;
+        return GetById(id)!;
     }
 
     public RequestItem? AssignExecutor(int id, int executorId)
@@ -46,7 +50,7 @@ public class TicketService : ITicketService
         if (item == null) return null;
         item.ExecutorId = executorId;
         _db.SaveChanges();
-        return item;
+        return GetById(id);
     }
 
     public (RequestItem? item, string? error) ChangeStatus(int id, string status)
@@ -54,13 +58,14 @@ public class TicketService : ITicketService
         var item = _db.Requests.FirstOrDefault(x => x.Id == id);
         if (item == null) return (null, "not_found");
 
-        if (!AllowedStatuses.Contains(status)) return (null, "bad_status");
+        var statusEntity = _db.Statuses.FirstOrDefault(x => x.Code == status);
+        if (statusEntity == null) return (null, "bad_status");
 
         if (status == "InProgress" && item.ExecutorId == null)
             return (null, "no_executor");
 
-        item.Status = status;
+        item.StatusId = statusEntity.Id;
         _db.SaveChanges();
-        return (item, null);
+        return (GetById(id), null);
     }
 }

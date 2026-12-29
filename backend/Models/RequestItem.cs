@@ -6,7 +6,8 @@ public class RequestItem
     public string Number { get; set; } = "";
     public string Title { get; set; } = "";
     public string Description { get; set; } = "";
-    public string Status { get; set; } = "New";
+    public int StatusId { get; set; }
+    public Status? Status { get; set; }
     public int SystemId { get; set; }
     public int CustomerId { get; set; }
     public int? ExecutorId { get; set; }

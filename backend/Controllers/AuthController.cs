@@ -1,6 +1,7 @@
 using backend.Auth;
 using backend.Data;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
 namespace backend.Controllers;
 
@@ -9,12 +10,12 @@ namespace backend.Controllers;
 public class AuthController : ControllerBase
 {
     private readonly AppDbContext _db;
-    private readonly TokenStore _tokens;
+    private readonly JwtService _jwt;
 
-    public AuthController(AppDbContext db, TokenStore tokens)
+    public AuthController(AppDbContext db, JwtService jwt)
     {
         _db = db;
-        _tokens = tokens;
+        _jwt = jwt;
     }
 
     public class LoginRequest
@@ -26,15 +27,23 @@ public class AuthController : ControllerBase
     [HttpPost("login")]
     public IActionResult Login([FromBody] LoginRequest dto)
     {
-        var user = _db.Users.FirstOrDefault(x => x.Login == dto.Login);
+        var user = _db.Users
+            .Include(x => x.Role)
+            .FirstOrDefault(x => x.Login == dto.Login);
+
         if (user == null || !AuthHelper.CheckPassword(user, dto.Password))
             return Unauthorized();
 
-        var token = _tokens.Create(user.Id);
+        var token = _jwt.Create(user);
         return Ok(new
         {
             token,
-            user = new { id = user.Id, fullName = user.FullName, role = user.Role }
+            user = new
+            {
+                id = user.Id,
+                fullName = user.FullName,
+                role = user.Role?.Code
+            }
         });
     }
 }
