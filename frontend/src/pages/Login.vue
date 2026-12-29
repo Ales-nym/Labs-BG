@@ -9,7 +9,7 @@ const password = ref('')
 const error = ref('')
 
 const user = ref(JSON.parse(localStorage.getItem('user') || 'null'))
-const isLoggedIn = computed(() => !!localStorage.getItem('token'))
+const isLoggedIn = computed(() => !!localStorage.getItem('token') && !!user.value)
 
 async function onSubmit() {
   error.value = ''
