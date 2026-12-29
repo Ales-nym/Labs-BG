@@ -1,6 +1,7 @@
 using backend.Auth;
 using backend.Data;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
 namespace backend.Controllers;
 
@@ -18,15 +19,17 @@ public class UsersController : ControllerBase
     }
 
     [HttpGet("admins")]
-    public IActionResult GetAdmins()
+    public IActionResult GetEmployees()
     {
         var user = AuthHelper.GetCurrentUser(Request, _db, _jwt);
         if (user == null) return Unauthorized();
 
-        var users = _db.Users
+        var employees = _db.Users
+            .Include(x => x.Role)
+            .Where(x => x.Role != null && x.Role.Code == "Employee")
             .Select(x => new { id = x.Id, fullName = x.FullName })
             .ToList();
 
-        return Ok(users);
+        return Ok(employees);
     }
 }

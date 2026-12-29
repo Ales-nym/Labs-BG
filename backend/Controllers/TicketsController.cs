@@ -4,6 +4,7 @@ using backend.Dtos;
 using backend.Models;
 using backend.Services;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
 namespace backend.Controllers;
 
@@ -32,9 +33,14 @@ public class TicketsController : ControllerBase
         if (user == null) return Unauthorized();
 
         var all = _service.GetAll();
-        var filtered = user.Role?.Code == "Admin"
-            ? all
-            : all.Where(x => x.CustomerId == user.Id || x.ExecutorId == user.Id).ToList();
+        List<RequestItem> filtered;
+
+        if (user.Role?.Code == "Admin")
+            filtered = all;
+        else if (user.Role?.Code == "Employee")
+            filtered = all.Where(x => x.ExecutorId == user.Id).ToList();
+        else
+            filtered = all.Where(x => x.CustomerId == user.Id).ToList();
 
         var users = _db.Users.ToDictionary(x => x.Id, x => x.FullName);
         return Ok(filtered.Select(x => ToResponse(x, users)).ToList());
@@ -49,7 +55,8 @@ public class TicketsController : ControllerBase
         var item = _service.GetById(id);
         if (item == null) return NotFound();
 
-        if (user.Role?.Code != "Admin" && item.CustomerId != user.Id && item.ExecutorId != user.Id)
+        var role = user.Role?.Code;
+        if (role != "Admin" && item.CustomerId != user.Id && item.ExecutorId != user.Id)
             return StatusCode(403);
 
         var users = _db.Users.ToDictionary(x => x.Id, x => x.FullName);
@@ -61,7 +68,7 @@ public class TicketsController : ControllerBase
     {
         var user = AuthHelper.GetCurrentUser(Request, _db, _jwt);
         if (user == null) return Unauthorized();
-        if (user.Role?.Code != "Customer") return StatusCode(403);
+        if (user.Role?.Code != "User") return StatusCode(403);
 
         var title = (dto.Title ?? "").Trim();
         var description = (dto.Description ?? "").Trim();
@@ -100,6 +107,12 @@ public class TicketsController : ControllerBase
         if (user == null) return Unauthorized();
         if (user.Role?.Code != "Admin") return StatusCode(403);
 
+        var executor = _db.Users
+            .Include(x => x.Role)
+            .FirstOrDefault(x => x.Id == dto.ExecutorId);
+        if (executor == null || executor.Role?.Code != "Employee")
+            return BadRequest(new { error = "Исполнитель должен быть сотрудником" });
+
         var item = _service.AssignExecutor(id, dto.ExecutorId);
         if (item == null) return NotFound();
 
@@ -115,7 +128,25 @@ public class TicketsController : ControllerBase
 
         var item = _service.GetById(id);
         if (item == null) return NotFound();
-        if (item.ExecutorId != user.Id) return StatusCode(403);
+
+        var role = user.Role?.Code;
+
+        if (role == "Admin")
+        {
+            if (dto.Status != "New" && dto.Status != "Closed")
+                return StatusCode(403);
+        }
+        else if (role == "Employee")
+        {
+            if (dto.Status != "InProgress" && dto.Status != "Resolved")
+                return StatusCode(403);
+            if (item.ExecutorId != user.Id)
+                return StatusCode(403);
+        }
+        else
+        {
+            return StatusCode(403);
+        }
 
         var (updated, error) = _service.ChangeStatus(id, dto.Status);
         if (error == "not_found") return NotFound();

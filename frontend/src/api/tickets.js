@@ -61,7 +61,7 @@ export async function getAdmins() {
     const response = await doFetch(`${baseUrl}/api/users/admins`, {
         headers: { 'Authorization': `Bearer ${localStorage.getItem('token') || ''}` }
     })
-    if (!response.ok) throw new Error('Не удалось загрузить пользователей')
+    if (!response.ok) throw new Error('Не удалось загрузить сотрудников')
     return await response.json()
 }
 
@@ -93,14 +93,14 @@ export async function changeStatus(id, status) {
     if (!response.ok) {
         if (response.status === 400) throw new Error('Недопустимый статус')
         if (response.status === 403) throw new Error('Недостаточно прав')
-        if (response.status === 409) throw new Error('Нельзя перевести в работу без исполнителя')
+        if (response.status === 409) throw new Error('Действие противоречит состоянию заявки')
         throw new Error('Сервер не смог обработать запрос')
     }
     return await response.json()
 }
 
 export async function getSystems() {
-    const response = await fetch(`${baseUrl}/api/systems`)
+    const response = await doFetch(`${baseUrl}/api/systems`)
     if (!response.ok) throw new Error('Не удалось загрузить системы')
     return await response.json()
 }

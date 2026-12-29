@@ -8,16 +8,20 @@ const router = useRouter()
 const items = ref([])
 const screen = ref('loading')
 const isAdmin = ref(false)
+const isEmployee = ref(false)
 const admins = ref([])
 const currentUserId = ref(0)
+const loadError = ref('')
 
 async function load() {
   screen.value = 'loading'
+  loadError.value = ''
   try {
     const data = await getTickets()
     items.value = data
     screen.value = data.length === 0 ? 'empty' : 'data'
   } catch (e) {
+    loadError.value = e.message
     screen.value = 'error'
   }
 }
@@ -31,6 +35,7 @@ onMounted(async () => {
 
   const user = JSON.parse(localStorage.getItem('user') || 'null')
   isAdmin.value = user?.role === 'Admin'
+  isEmployee.value = user?.role === 'Employee'
   currentUserId.value = user?.id ?? 0
 
   await load()
@@ -51,9 +56,7 @@ async function onAssign(id, executorId) {
   }
 }
 
-async function onChangeStatus(id) {
-  const status = prompt('Введите статус: New / InProgress / Closed / Cancelled')
-  if (!status) return
+async function onChangeStatus(id, status) {
   try {
     await changeStatus(id, status)
     await load()
@@ -69,11 +72,12 @@ async function onChangeStatus(id) {
 
     <p v-if="screen === 'loading'" class="state">Загрузка...</p>
     <p v-else-if="screen === 'empty'" class="state">Записей пока нет</p>
-    <p v-else-if="screen === 'error'" class="state error">Не удалось загрузить список</p>
+    <p v-else-if="screen === 'error'" class="state error">{{ loadError || 'Не удалось загрузить список' }}</p>
     <TicketTable
       v-else-if="screen === 'data'"
       :items="items"
       :is-admin="isAdmin"
+      :is-employee="isEmployee"
       :current-user-id="currentUserId"
       :admins="admins"
       @assign="onAssign"

@@ -9,28 +9,26 @@ public static class DbSeeder
     {
         if (db.Users.Any()) return;
 
-        var customerRole = db.Roles.First(x => x.Code == "Customer");
         var adminRole = db.Roles.First(x => x.Code == "Admin");
+        var employeeRole = db.Roles.First(x => x.Code == "Employee");
+        var userRole = db.Roles.First(x => x.Code == "User");
 
         var hasher = new PasswordHasher<User>();
 
-        var customer = new User
+        User Create(string fullName, string login, string password, int roleId)
         {
-            FullName = "Иванов Иван",
-            Login = "employee",
-            RoleId = customerRole.Id
-        };
-        customer.PasswordHash = hasher.HashPassword(customer, "employee123");
+            var u = new User { FullName = fullName, Login = login, RoleId = roleId };
+            u.PasswordHash = hasher.HashPassword(u, password);
+            return u;
+        }
 
-        var admin = new User
-        {
-            FullName = "Петров Пётр",
-            Login = "admin",
-            RoleId = adminRole.Id
-        };
-        admin.PasswordHash = hasher.HashPassword(admin, "admin123");
-
-        db.Users.AddRange(customer, admin);
+        db.Users.AddRange(
+            Create("Куликова Алеся", "admin", "admin1234", adminRole.Id),
+            Create("Иванов Иван Иванович", "IvanovII", "employee123", employeeRole.Id),
+            Create("Петров Петр Петрович", "PetrovPP", "employee1234", employeeRole.Id),
+            Create("NoName", "UserUU", "user123", userRole.Id),
+            Create("YesName", "UserII", "user1234", userRole.Id)
+        );
         db.SaveChanges();
     }
 }
