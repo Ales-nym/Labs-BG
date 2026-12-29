@@ -1,5 +1,0 @@
-{
-  "ConnectionStrings": {
-    "Default": "Host=localhost;Port=5432;Database=requests_ef;Username=postgres;Password=ВАШ_ПАРОЛЬ"
-  }
-}
