@@ -133,6 +133,7 @@ public class TicketsController : ControllerBase
 
         if (role == "Admin")
         {
+            // Админ может менять статус любой заявки, но только на New или Closed
             if (dto.Status != "New" && dto.Status != "Closed")
                 return StatusCode(403);
         }
