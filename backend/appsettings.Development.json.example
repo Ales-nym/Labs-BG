@@ -1,5 +1,10 @@
 {
   "ConnectionStrings": {
-    "Default": "Host=localhost;Port=5432;Database=access_it;Username=postgres;Password=ВАШ_ПАРОЛЬ"
+    "Default": "Host=localhost;Port=5432;Database=access_it;Username=postgres;Password=Kursach"
+  },
+  "Jwt": {
+    "Key": "успешная сдача сессии_2026 и без нервов",
+    "Issuer": "backend",
+    "Audience": "frontend"
   }
 }

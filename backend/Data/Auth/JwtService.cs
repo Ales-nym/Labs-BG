@@ -8,9 +8,16 @@ namespace backend.Auth;
 
 public class JwtService
 {
-    private readonly string _key = "super_secret_key_for_lab_11_12_2026_1234567890";
-    private readonly string _issuer = "backend";
-    private readonly string _audience = "frontend";
+    private readonly string _key;
+    private readonly string _issuer;
+    private readonly string _audience;
+
+    public JwtService(IConfiguration config)
+    {
+        _key = config["Jwt:Key"] ?? throw new InvalidOperationException("Jwt:Key не задан");
+        _issuer = config["Jwt:Issuer"] ?? "backend";
+        _audience = config["Jwt:Audience"] ?? "frontend";
+    }
 
     public string Create(User user)
     {
@@ -18,7 +25,7 @@ public class JwtService
         {
             new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
             new Claim(ClaimTypes.Name, user.Login),
-            new Claim(ClaimTypes.Role, user.Role?.Code ?? "Customer")
+            new Claim(ClaimTypes.Role, user.Role?.Code ?? "User")
         };
 
         var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_key));
