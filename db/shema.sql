@@ -22,6 +22,8 @@ CREATE TABLE statuses (
 CREATE TABLE users (
     id SERIAL PRIMARY KEY,
     full_name VARCHAR(150) NOT NULL,
+    login VARCHAR(50) NOT NULL UNIQUE,
+    password_hash VARCHAR(256) NOT NULL,
     role_id INTEGER NOT NULL REFERENCES roles(id)
 );
 
